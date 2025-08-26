@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Engineering Learning Path (ELP)</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>ELP</span>
+                </a>
+                <h1>Create Account</h1>
+                <p>Join our engineering learning community</p>
+            </div>
+            
+            <!-- ✅ Form with correct action and method -->
+            <form id="signupForm" class="auth-form" method="POST" action="/elp/auth/signup">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName"><i class="fas fa-user"></i> First Name</label>
+                        <input type="text" id="firstName" name="firstName" required placeholder="Enter your first name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="lastName"><i class="fas fa-user"></i> Last Name</label>
+                        <input type="text" id="lastName" name="lastName" required placeholder="Enter your last name">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="mobileNumber"><i class="fas fa-mobile-alt"></i> Mobile Number</label>
+                    <input type="tel" id="mobileNumber" name="mobileNumber" required placeholder="Enter your mobile number">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email"><i class="fas fa-envelope"></i> Email Address</label>
+                    <input type="email" id="email" name="email" required placeholder="Enter your email address">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="password" name="password" required placeholder="Create a strong password">
+                </div>
+                
+                <div class="form-group">
+                    <label for="address"><i class="fas fa-map-marker-alt"></i> Address</label>
+                    <textarea id="address" name="address" rows="3" placeholder="Enter your address"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="branch"><i class="fas fa-cogs"></i> Preferred Engineering Branch</label>
+                    <select id="branch" name="branch">
+                        <option value="">Select a branch (optional)</option>
+                        <option value="CSE">Computer Science Engineering</option>
+                        <option value="MECH">Mechanical Engineering</option>
+                        <option value="EEE">Electrical Engineering</option>
+                        <option value="CIVIL">Civil Engineering</option>
+                        <option value="CHEM">Chemical Engineering</option>
+                        <option value="BME">Biomedical Engineering</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="securityQuestion"><i class="fas fa-question-circle"></i> Security Question</label>
+                    <select id="securityQuestion" name="securityQuestion" required>
+                        <option value="">Select a security question</option>
+                        <option value="What was your first pet's name?">What was your first pet's name?</option>
+                        <option value="In which city were you born?">In which city were you born?</option>
+                        <option value="What was your mother's maiden name?">What was your mother's maiden name?</option>
+                        <option value="What was the name of your first school?">What was the name of your first school?</option>
+                        <option value="What is your favorite book?">What is your favorite book?</option>
+                        <option value="What was your childhood nickname?">What was your childhood nickname?</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="securityAnswer"><i class="fas fa-shield-alt"></i> Security Answer</label>
+                    <input type="text" id="securityAnswer" name="securityAnswer" required placeholder="Enter your security answer">
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>Already have an account? <a href="login.html">Sign in here</a></p>
+                <a href="index.html" class="back-home"><i class="fas fa-arrow-left"></i> Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ JS to send JSON to backend -->
+    <script>
+    document.getElementById("signupForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const data = {
+            firstName: document.getElementById("firstName").value,
+            lastName: document.getElementById("lastName").value,
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value,
+            mobileNumber: document.getElementById("mobileNumber").value,
+            address: document.getElementById("address").value,
+            branch: document.getElementById("branch").value,
+            securityQuestion: document.getElementById("securityQuestion").value,
+            securityAnswer: document.getElementById("securityAnswer").value
+        };
+
+        console.log('🔍 SIGNUP DEBUG - Sending data:', data);
+
+        try {
+            const response = await fetch("/elp/auth/signup", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            console.log('🔍 SIGNUP DEBUG - Response status:', response.status);
+            console.log('🔍 SIGNUP DEBUG - Response headers:', Object.fromEntries(response.headers.entries()));
+
+            const result = await response.text();
+            console.log('🔍 SIGNUP DEBUG - Raw response:', result);
+
+            if (response.ok) {
+                alert('✅ Signup successful: ' + result);
+                console.log('🔍 SIGNUP DEBUG - Signup successful');
+            } else {
+                // Show the actual error from server
+                console.error('🔍 SIGNUP DEBUG - Server error:', response.status, result);
+                alert(`❌ Signup failed (${response.status}): ${result}`);
+            }
+        } catch (err) {
+            // Show the actual network/JavaScript error
+            console.error('🔍 SIGNUP DEBUG - Network/JS error:', err);
+            alert(`❌ Network error: ${err.message}`);
+        }
+    });
+    </script>
+</body>
+</html>

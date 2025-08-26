@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Login Debug - ELP</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px; 
+            background-color: #f5f5f5;
+        }
+        .debug-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        .login-form {
+            display: grid;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .form-group input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: black;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .result.info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .test-credentials {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+        h1, h3, h4 {
+            color: #333;
+        }
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px;
+            border-left: 3px solid #007bff;
+            background: #f8f9fa;
+        }
+        .log-entry.error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+        .log-entry.success {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-container">
+        <h1>🔍 Login Debug Tool</h1>
+        <p>This tool will help identify the exact issue with login functionality.</p>
+        
+        <div class="test-credentials">
+            <h4>🧪 Test Credentials:</h4>
+            <p><strong>Email:</strong> test@example.com</p>
+            <p><strong>Password:</strong> test123</p>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔐 Login Test</h3>
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="identifier">Email or Mobile:</label>
+                    <input type="text" id="identifier" placeholder="test@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" placeholder="test123">
+                </div>
+                <button class="btn-primary" onclick="testLogin()">🔐 Test Login</button>
+                <button class="btn-success" onclick="testLoginWithCredentials()">🧪 Test with Sample Data</button>
+            </div>
+            <div id="loginResult"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🗄️ Database Tests</h3>
+            <button class="btn-primary" onclick="testDatabase()">Test Database Connection</button>
+            <button class="btn-warning" onclick="listUsers()">List All Users</button>
+            <button class="btn-danger" onclick="testSignup()">Test Signup</button>
+            <div id="dbResult"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📋 Debug Logs</h3>
+            <button class="btn-warning" onclick="clearLogs()">Clear Logs</button>
+            <div id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const results = document.getElementById('results');
+            const timestamp = new Date().toLocaleTimeString();
+            const div = document.createElement('div');
+            div.className = `log-entry ${type}`;
+            div.innerHTML = `<strong>[${timestamp}]</strong> ${message}`;
+            results.appendChild(div);
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        async function testLogin() {
+            const identifier = document.getElementById('identifier').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('loginResult');
+            
+            if (!identifier || !password) {
+                resultDiv.innerHTML = '<div class="result error">Please fill in both fields</div>';
+                return;
+            }
+            
+            log(`Testing login with: ${identifier}`, 'info');
+            
+            try {
+                const response = await fetch('/elp/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ identifier, password }),
+                    credentials: 'include'
+                });
+                
+                log(`Response status: ${response.status}`, 'info');
+                log(`Response headers: ${JSON.stringify(Object.fromEntries(response.headers.entries()))}`, 'info');
+                
+                const data = await response.text();
+                log(`Response data: ${data}`, 'info');
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `<div class="result success">✅ Login successful!\n\nResponse: ${data}</div>`;
+                    log('Login test successful', 'success');
+                } else {
+                    resultDiv.innerHTML = `<div class="result error">❌ Login failed (${response.status})\n\nResponse: ${data}</div>`;
+                    log(`Login test failed: ${data}`, 'error');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error">❌ Network error: ${error.message}</div>`;
+                log(`Network error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testLoginWithCredentials() {
+            document.getElementById('identifier').value = 'test@example.com';
+            document.getElementById('password').value = 'test123';
+            await testLogin();
+        }
+
+        async function testDatabase() {
+            const resultDiv = document.getElementById('dbResult');
+            try {
+                log('Testing database connection...', 'info');
+                const response = await fetch('/elp/auth/test-db');
+                const data = await response.text();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `<div class="result success">✅ ${data}</div>`;
+                    log('Database connection successful', 'success');
+                } else {
+                    resultDiv.innerHTML = `<div class="result error">❌ ${data}</div>`;
+                    log('Database connection failed: ' + data, 'error');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error">❌ Network error: ${error.message}</div>`;
+                log('Network error: ' + error.message, 'error');
+            }
+        }
+
+        async function listUsers() {
+            const resultDiv = document.getElementById('dbResult');
+            try {
+                log('Listing all users...', 'info');
+                const response = await fetch('/elp/auth/list-users');
+                const data = await response.text();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `<div class="result success">✅ Users found:\n\n${data}</div>`;
+                    log('User listing successful', 'success');
+                } else {
+                    resultDiv.innerHTML = `<div class="result error">❌ Failed to list users: ${data}</div>`;
+                    log('User listing failed: ' + data, 'error');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error">❌ Network error: ${error.message}</div>`;
+                log('Network error: ' + error.message, 'error');
+            }
+        }
+
+        async function testSignup() {
+            const resultDiv = document.getElementById('dbResult');
+            try {
+                log('Testing signup...', 'info');
+                
+                const testData = {
+                    firstName: 'Debug',
+                    lastName: 'User',
+                    mobileNumber: '9876543210',
+                    email: 'debug' + Date.now() + '@example.com',
+                    password: 'debug123',
+                    address: 'Debug Address',
+                    branch: 'CSE',
+                    securityQuestion: 'What was your first pet\'s name?',
+                    securityAnswer: 'Debug',
+                    userType: 'student'
+                };
+                
+                log('Sending test data: ' + JSON.stringify(testData, null, 2), 'info');
+                
+                const response = await fetch('/elp/auth/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(testData)
+                });
+                
+                const data = await response.text();
+                log('Response status: ' + response.status, 'info');
+                log('Response data: ' + data, 'info');
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `<div class="result success">✅ Signup successful: ${data}</div>`;
+                    log('Signup test successful', 'success');
+                } else {
+                    resultDiv.innerHTML = `<div class="result error">❌ Signup failed: ${data}</div>`;
+                    log('Signup test failed: ' + data, 'error');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error">❌ Network error: ${error.message}</div>`;
+                log('Network error: ' + error.message, 'error');
+            }
+        }
+
+        function clearLogs() {
+            document.getElementById('results').innerHTML = '';
+            log('Logs cleared', 'info');
+        }
+
+        // Auto-run database test on page load
+        window.onload = function() {
+            log('Debug page loaded', 'info');
+            testDatabase();
+        };
+    </script>
+</body>
+</html>
+
